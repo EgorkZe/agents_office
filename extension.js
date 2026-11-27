@@ -174,6 +174,7 @@ function activate(context) {
         webview.postMessage({ type: 'limits', data: lib('limits').readLimits() });
       }
       if (m.type === 'open') openSession(m.id);
+      if (m.type === 'departments') webview.postMessage({ type: 'departments', data: lib('deptdirs').catalog() });
       if (m.type === 'prompt' && typeof m.text === 'string')
         openSession(m.id, m.text.slice(0, 20000)).then((how) => webview.postMessage({ type: 'sent', id: m.id, how }));
       if (m.type === 'saveOffice') {

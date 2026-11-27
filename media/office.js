@@ -373,6 +373,8 @@
       if (!g) L.depts.push((g = { name: deptOf(a), seats: [], idx: [], color: DEPT[L.depts.length % DEPT.length] }));
       g.seats.push(a.id);
     }
+    // Пустые отделы остаются вариантами для найма; комната появится вместе с сотрудником.
+    L.depts = L.depts.filter((g) => g.seats.length);
     L.emptyDesks = [];
     // Ровная сетка: блоки (кабинет + отделы) делим на ряды так, чтобы ряды были заполнены поровну,
     // потом каждый ряд растягиваем на всю ширину, а блоки в ряду — на одну высоту. Дыр не остаётся.
@@ -4013,8 +4015,8 @@
     }
     {
       const c = lay.cabinet;
-      pill((c.x + c.w / 2) * S, (c.y + 1) * S, [cut('CEO', c.w * S - 14)], { bg: '#c9a227', fg: '#14161f', bold: true });
-      const bl = pill((c.desk.x + 22) * S, (c.desk.y + 45) * S, [nick(BOSS) ? nick(BOSS) + ' · CEO' : 'CEO'], {
+      pill((c.x + c.w / 2) * S, (c.y + 1) * S, [cut('Кабинет директора', c.w * S - 14)], { bg: '#c9a227', fg: '#14161f', bold: true });
+      const bl = pill((c.desk.x + 22) * S, (c.desk.y + 45) * S, [nick(BOSS) ? nick(BOSS) + ' · Директор' : 'Директор'], {
         bg: hover === '__boss' ? 'rgba(20,22,35,.95)' : 'rgba(20,22,35,.72)', fg: '#fff', dot: '#c9a227',
       });
       hits.push({ id: '__boss', ...bl });
@@ -4402,7 +4404,11 @@
       stats.append(chip);
     };
     if (!agents.length) {
-      stats.textContent = 'Нет запущенных агентов Claude Code';
+      stats.append(document.createTextNode('В офисе пока только директор. '));
+      const hire = mk('button', 'chip', 'Нанять сотрудника');
+      hire.addEventListener('click', () => openHire());
+      stats.append(hire);
+      setBadge(0);
       return renderVersion();
     }
     add(COL.busy, 'Работают', n.busy);
@@ -9665,12 +9671,27 @@
 
   // --- найм ---
   const hireP = makePanel('hirepanel', 'Нанять сотрудника');
+  let hireDepartments = [];
+  window.addEventListener('message', (ev) => {
+    if (!ev.data || ev.data.type !== 'departments' || !Array.isArray(ev.data.data)) return;
+    hireDepartments = ev.data.data.filter((d) => typeof d === 'string' && d.trim());
+    const dl = document.getElementById('hire-depts');
+    if (dl) {
+      dl.textContent = '';
+      for (const d of new Set([...hireDepartments, ...agents.map((a) => a.group), ...ownDepts()].filter(Boolean))) {
+        const o = mk('option');
+        o.value = d;
+        dl.append(o);
+      }
+    }
+  });
   function openHire(intern, presetDept) {
+    vscode.postMessage({ type: 'departments' });
     const b = hireP.body;
     b.textContent = '';
     hireP.title(intern ? 'Взять стажёра на время' : 'Нанять сотрудника');
     const cwds = [...new Set(agents.map((a) => a.cwd).filter(Boolean))];
-    const groups = [...new Set([...agents.map((a) => a.group), ...ownDepts()].filter(Boolean))];
+    const groups = [...new Set([...hireDepartments, ...agents.map((a) => a.group), ...ownDepts()].filter(Boolean))];
     const field = (label, el) => {
       const l = mk('label', 'hf');
       l.append(mk('span', '', label), el);
@@ -9702,6 +9723,7 @@
     const nk = field('Имя сотрудника', mk('input'));
     nk.placeholder = 'необязательно, например Агент';
     const folder = field('Папка проекта', mk('input'));
+    folder.placeholder = '~/путь/к/проекту';
     folder.value = cwds[0] || '';
     folder.setAttribute('list', 'hire-cwds');
     dl('hire-cwds', cwds);

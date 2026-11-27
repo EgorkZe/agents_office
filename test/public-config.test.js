@@ -8,6 +8,8 @@ const childProcess = require('child_process');
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-office-test-'));
 const originalHome = os.homedir;
 const originalExec = childProcess.execFile;
+const originalRoot = process.env.AO_ROOT;
+process.env.AO_ROOT = path.join(home, '.agent-office');
 os.homedir = () => home;
 childProcess.execFile = (...args) => {
   args.at(-1)(new Error('CLI отключён в тесте'), '');
@@ -60,5 +62,7 @@ try {
 } finally {
   os.homedir = originalHome;
   childProcess.execFile = originalExec;
+  if (originalRoot === undefined) delete process.env.AO_ROOT;
+  else process.env.AO_ROOT = originalRoot;
   fs.rmSync(home, { recursive: true, force: true });
 }

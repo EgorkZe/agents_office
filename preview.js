@@ -71,6 +71,7 @@ window.acquireVsCodeApi = () => ({
     if (m.type === 'history') return get('history', { type: 'history' });
     if (m.type === 'newspaper') return m.make ? post('newspaper', {}, { type: 'newspaper' }) : get('newspaper', { type: 'newspaper' });
     if (m.type === 'hire') return post('hire', m.data, { type: 'hired' });
+    if (m.type === 'departments') return get('departments', { type: 'departments' });
     if (m.type === 'fire') return post('fire', { id: m.id }, { type: 'fired', id: m.id });
     if (m.type === 'lan') return get('lan', { type: 'lan' });
     if (m.type === 'hr') return post('hr', m, { type: 'hr', reqId: m.reqId, op: m.op });
@@ -817,6 +818,7 @@ http
         return send('application/json', JSON.stringify(lib('limits').readLimits()));
       }
       if (url === '/office') return send('application/json', JSON.stringify(lib('office').readOffice()));
+      if (url === '/departments') return send('application/json', JSON.stringify(lib('deptdirs').catalog()));
       // версия интерфейса — по времени правки файлов страницы: изменилась → открытые вкладки/телефоны подгрузят новую
       if (url === '/ver') {
         let v = 0;

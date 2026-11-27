@@ -28,7 +28,7 @@ node preview.js            # then open http://127.0.0.1:48917
 Options: `node preview.js [port] [folder] [--lan]`. With `--lan` the office is also reachable from a phone on the same Wi-Fi (a link with an access key is shown in the app).
 Keep the terminal open, or run it in the background (`nohup node preview.js &`).
 
-Start a few Claude Code sessions (`claude` in any project folder): each one appears as a person in the office.
+Existing Claude Code sessions also appear as people in the office.
 
 ### 2b. As a VS Code extension
 ```sh
@@ -42,8 +42,13 @@ Setting: `agentOffice.notifyWaiting` — notify when an agent waits for you.
 ### 2c. Start automatically on login (optional, macOS)
 Create `~/Library/LaunchAgents/local.agent-office.plist` that runs `node /absolute/path/to/agent-office/preview.js` with `RunAtLoad` and `KeepAlive`, then `launchctl load` it.
 
+## First run
+With no existing Claude Code sessions or saved office data, the office starts empty, with only the director (you) in the director's room.
+Use **«Нанять сотрудника»** to hire employees; enter a project folder and a first task in the hiring form.
+Configure the available departments in `~/.agent-office/departments.json`. Department choices do not create rooms or employees; rooms appear when employees join them.
+
 ## Configuration
-Everything lives in `~/.agent-office/`. On first run `departments.json` is created:
+Everything lives in `~/.agent-office/`. Opening the hiring form creates `departments.json` if it is missing:
 ```json
 {
   "rules": "",
@@ -54,9 +59,10 @@ Everything lives in `~/.agent-office/`. On first run `departments.json` is creat
   }
 }
 ```
-- `departments` — the rooms in the office and per-department skills.
+- `departments` — choices in the hiring form and per-department skills. Use `{}` for an empty list.
 - `rules` — text added to the `CLAUDE.md` of each department folder (`~/.agent-office/workspace/departments/<slug>`).
 - `root`, `skillsLibrary`, `memorySource` — optional paths to move things elsewhere.
+- For isolated checks, set both `HOME` to a temporary home (including `.claude`) and `AO_ROOT` to a temporary office data folder. `AO_CLAUDE_BIN` can select a test CLI for hiring; otherwise the app checks standard CLI locations, then `PATH`.
 
 ## Update
 ```sh
@@ -65,7 +71,7 @@ git pull          # browser version: just reload the page (the server re-reads f
 For the VS Code extension, rebuild and reinstall the `.vsix`.
 
 ## Troubleshooting
-- **Empty office** — no live sessions: start `claude` in a terminal. Check `ls ~/.claude/sessions`.
+- **Empty office** — use **«Нанять сотрудника»** to hire your first employee. Existing live sessions from `~/.claude/sessions` also appear automatically.
 - **Port busy** — pass another port: `node preview.js 48999`.
 - **Tests** — `for t in test/*.js; do node $t; done`.
 
