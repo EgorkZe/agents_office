@@ -1,0 +1,17 @@
+{
+  "name": "Офис агентов",
+  "short_name": "Офис",
+  "description": "Офис ИИ-агентов: кто чем занят, поручения, чат с агентами",
+  "lang": "ru",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#18192e",
+  "theme_color": "#1c1e2c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

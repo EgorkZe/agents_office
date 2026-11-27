@@ -1,0 +1,73 @@
+{
+  "name": "agent-office",
+  "displayName": "Офис агентов",
+  "description": "Все сессии Claude Code как человечки в офисе: кто работает, кто отдыхает, кто ждёт тебя.",
+  "version": "0.59.0",
+  "publisher": "agent-office",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "agentOffice",
+          "title": "Офис агентов",
+          "icon": "media/icon.svg"
+        }
+      ],
+      "activitybar": [
+        {
+          "id": "agentOfficeSide",
+          "title": "Офис агентов",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "agentOffice": [
+        {
+          "type": "webview",
+          "id": "agentOffice.view",
+          "name": "Офис агентов"
+        }
+      ],
+      "agentOfficeSide": [
+        {
+          "type": "webview",
+          "id": "agentOffice.sideView",
+          "name": "Офис агентов"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "agentOffice.show",
+        "title": "Офис агентов: показать"
+      },
+      {
+        "command": "agentOffice.openTab",
+        "title": "Офис агентов: открыть во вкладке"
+      }
+    ],
+    "configuration": {
+      "title": "Офис агентов",
+      "properties": {
+        "agentOffice.notifyWaiting": {
+          "type": "boolean",
+          "default": true,
+          "description": "Уведомлять, когда агент ждёт тебя (разрешение или ответ)"
+        }
+      }
+    }
+  }
+}
